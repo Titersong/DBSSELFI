@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>JS Selfie App</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <main class="app">
+        <h1>JS Selfie App</h1>
+
+        <p class="description">
+            Застосунок дозволяє отримати зображення з камери, зробити фото та зберегти його як графічний файл.
+        </p>
+
+        <div class="camera-card">
+            <h2>Камера</h2>
+
+            <video id="video" autoplay playsinline></video>
+
+            <div class="buttons">
+                <button id="takePhoto">Зробити фото</button>
+
+                <a id="download" download="selfie.png">
+                    <button id="savePhoto" disabled>Зберегти фото</button>
+                </a>
+            </div>
+        </div>
+
+        <div class="camera-card">
+            <h2>Готове фото</h2>
+
+            <canvas id="canvas"></canvas>
+
+            <p id="status">Фото ще не зроблено.</p>
+        </div>
+    </main>
+
+    <script>
+        const video = document.getElementById("video");
+        const canvas = document.getElementById("canvas");
+        const takePhotoButton = document.getElementById("takePhoto");
+        const downloadLink = document.getElementById("download");
+        const savePhotoButton = document.getElementById("savePhoto");
+        const statusText = document.getElementById("status");
+
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(function(stream) {
+                video.srcObject = stream;
+                statusText.textContent = "Камера підключена. Можна зробити фото.";
+            })
+            .catch(function(error) {
+                statusText.textContent = "Не вдалося отримати доступ до камери.";
+                console.log(error);
+            });
+
+        takePhotoButton.addEventListener("click", function() {
+            const context = canvas.getContext("2d");
+
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            const imageData = canvas.toDataURL("image/png");
+
+            downloadLink.href = imageData;
+            savePhotoButton.disabled = false;
+
+            statusText.textContent = "Фото зроблено. Тепер його можна зберегти.";
+        });
+    </script>
+
+</body>
+</html>
